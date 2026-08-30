@@ -215,7 +215,7 @@ end
 
 function CanAlmostHighJump()
 	return Any(
-		CanHighJump,
+		CanHighJumpNoGrip,
 		CanSuperJumpBeginner
 	)
 end
