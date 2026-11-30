@@ -85,7 +85,7 @@ InnerTempleEHallUpper:connect_one_way_entrance(InnerTempleUpperHallway, function
 		All(
 			CanSuperJumpBeginner,
 			CanWallJumpSimple,
-			CanMorphExtendsEasy
+			CanMorphExtendEasy
 		)
 	)
 end) -- Normal Door
