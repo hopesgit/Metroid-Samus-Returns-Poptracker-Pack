@@ -1,4 +1,16 @@
 local CachedValues = {}
+local DamageReduction = {1.0, 0.75, 0.5}
+local DamageRunMultipliers = {2.0, 1.5, 1.0, 0.0}
+local MissileDamageType = {
+	["Normal"] = {100, 1000},
+	["Weak Metroid"] = {100, 300},
+	--- the following items are commented out in the apworld, so they will be here too. I wonder if it's a mistake?
+	--- # ["Zeta Metroid"] = {70, 300}
+    --- # ["Omega Metroid"] ={(30 + 60) / 2, (70 + 135) / 2}
+    --- # ["Omega Metroid Armor"] = {850, 2100}
+	["Diggernaut"] = {140, 300},
+	["Queen Metroid"] = {124, 420}
+}
 function InvalidateCache()
 	CachedValues = {}
 end
@@ -389,19 +401,6 @@ function CanTunnelSteelOrb()
 		CanPowerBomb
 	)
 end
-function CanThorns()
-	return Any(
-		LightningArmor,
-		CanDamageBoostStatic
-	)
-end
-function CanFleechSwarm()
-	return Any(
-		LightningArmor,
-		GravitySuit
-	)
-end
-
 function OpenChargeDoor()
 	return Any(
 		ChargeBeam,
@@ -576,50 +575,47 @@ function CanMovementIntermediate()
 end
 
 -- Combat logic; band-aid solution until I figure out how to do this properly
+
 function CanCombatMetroidNoAmmo()
 	return Any(
 		IceBeam,
 		CanBeamBurst
 	)
 end
+
+CanDamageMetroidNoAmmo = CanCombatMetroidNoAmmo()
 function CanBeamBurstandIceBeam()
 	return All(
 		IceBeam,
 		CanBeamBurst
 	)
 end
+
 function CanDamageWeakMetroid()
 	return Any(
 		CanCombatMetroidNoAmmo,
 		CanAnyMissile
 	)
 end
+
+CanDamageMetroid = CanDamageWeakMetroid()
 function CanCombatAlpha()
-	return Any(
-		CanCombatMetroidNoAmmo,
-		CanAnyMissile
-	)
-end
-function CanCombatEvolvedAlpha()
-	return CanDamageWeakMetroid()
-end
-function CanCombatGamma()
-	return Any(
-		CanCombatMetroidNoAmmo,
-		CanAnyMissile
-	)
-end
-function CanCombatEvolvedGamma()
-	return All(
-		CanCombatMetroidNoAmmo,
-		Any(
-			MissileTank,
-			SuperMissile
-		)
-	)
+	return CanCombatBoss(CanDamageMetroid())
 end
 
-function CanCombatZeta()
+function CanCombatEvolvedAlpha()
+	return CanCombatBoss(CanDamageMetroid(), HasWeakMetroidAmmo(2000), 150)
+end
+
+function CanCombatGamma()
+	return CanCombatBoss(CanDamageMetroid(), nil, 200)
+end
+
+function CanCombatEvolvedGamma()
+	return CanCombatBoss(CanDamageMetroid(), HasWeakMetroidAmmo(2500), 300)
+end
+
+function HasZetaAmmo()
 	return Any(
 		CanCombatMetroidNoAmmo,
 		All(
@@ -628,9 +624,15 @@ function CanCombatZeta()
 		)
 	)
 end
-function CanCombatEvolvedZeta()
-	return CanCombatZeta()
+
+function CanCombatZeta()
+	return CanCombatBoss(CanDamageMetroid(), HasZetaAmmo(), 400)
 end
+
+function CanCombatEvolvedZeta()
+	return CanCombatBoss(CanDamageMetroid(), HasZetaAmmo(), 500)
+end
+
 function CanDodgeOmega()
 	return All(
 		SpaceJump,
@@ -646,9 +648,8 @@ function CanDamageOmegawithMissiles()
 		)
 	)
 end
-function CanCombatOmega()
+function CanCombatOmegaMinimal()
 	return All(
-		CanDodgeOmega,
 		Any(
 			CanBeamBurst,
 			CanDamageOmegawithMissiles
@@ -661,12 +662,103 @@ function CanCombatOmega()
 		)
 	)
 end
+function CanCombatOmega()
+	return CanCombatBoss(
+		All(CanDamageMetroid, CanDodgeOmega), CanCombatOmegaMinimal, 500
+	)
+end
 function CanCombatEvolvedOmega()
-	return CanCombatOmega()
+	return CanCombatBoss(
+		All(CanDamageMetroid, CanDodgeOmega), CanCombatOmegaMinimal, 600
+	)
 end
 
-function CanReverseArea8()
-	return Has(ReverseArea8Enabled)
+function HasEnergy(energy)
+	local base_energy = 99
+	local tanks = Tracker:FindObjectForCode(EnergyTank).AcquiredCount
+	local count = math.ceil(energy - base_energy) / tanks
+	return Has(EnergyTank, count)
+end
+
+function CanTakeDamage(energy, no_gravity)
+	no_gravity = no_gravity or false
+	energy = tonumber(energy) or 0
+	if energy <= 0 then return true end
+
+	local energy_1_suit = math.ceil(energy * DamageReduction[2])
+	local energy_2_suits = math.ceil(energy * DamageReduction[3])
+
+	if no_gravity then
+		return Any(Has(VariaSuit) and HasEnergy(energy_1_suit), HasEnergy(energy))
+	end
+
+	local has_2_suits_and_enough_energy = Has(VariaSuit) and Has(GravitySuit) and HasEnergy(energy_2_suits)
+	local has_1_suit_and_enough_energy = (Has(VariaSuit) or Has(GravitySuit)) and HasEnergy(energy_1_suit)
+	local has_enough_energy = HasEnergy(energy)
+
+	return Any(has_2_suits_and_enough_energy, has_1_suit_and_enough_energy, has_enough_energy)
+end
+
+function CanDamageRun(energy, no_gravity, level)
+	energy = tonumber(energy) or 0
+	no_gravity = no_gravity or false
+
+	local level_from_opts = Tracker:FindObjectForCode("Damage Runs").CurrentStage
+	if level == 0 then
+		return false
+	else
+		--- todo: check if Trick() in apworld is >= or > the value supplied
+		return level == level_from_opts and CanTakeDamage(tonumber(energy * DamageRunMultipliers[level]), no_gravity)
+	end
+end
+
+function CanThorns(damage)
+	return Any(
+		LightningArmor,
+		CanDamageRun(damage, false, Tracker:FindObjectForCode("Damage Runs").CurrentStage)
+	)
+end
+
+function CanFleechSwarm(damage)
+	return Any(
+		LightningArmor,
+		GravitySuit,
+		CanDamageRun(damage, false, Tracker:FindObjectForCode("Damage Runs").CurrentStage)
+	)
+end
+
+function CanDamageWithMissiles(damage, enemy_type)
+	local missile_count = 0
+	local super_count = 0
+	local missile_launcher_ammo = Tracker:FindObjectForCode(MissileLauncher).AcquiredCount * 24
+	local missile_tank_ammo = Tracker:FindObjectForCode(MissileTank).AcquiredCount * 3
+	missile_count = missile_launcher_ammo + missile_tank_ammo
+	local super_launcher_ammo = Tracker:FindObjectForCode(SuperMissile).AcquiredCount * 5
+	local super_tank_ammo = Tracker:FindObjectForCode(SuperMissileTank) * 1
+	super_count = super_launcher_ammo + super_tank_ammo
+	local enemydata = MissileDamageType[enemy_type]
+	if enemydata ~= nil then
+		local missile_dmg = enemydata[1] * missile_count
+		local super_dmg = enemydata[2] * super_count
+		return damage <= missile_dmg + super_dmg
+	else
+		return true
+	end
+end
+
+function CanCombat(no_logic, minimal, normal)
+	no_logic = no_logic or true
+	minimal = minimal or true
+	normal = normal or true
+	return All(no_logic, minimal, normal)
+end
+
+function CanCombatBoss(can_kill, has_ammo, energy)
+	return CanCombat(can_kill, has_ammo, CanTakeDamage(energy))
+end
+
+function HasWeakMetroidAmmo(health)
+	return CanDamageMetroidNoAmmo() or CanDamageWithMissiles(health, "Weak Metroid")
 end
 
 -- Region specific
@@ -706,11 +798,7 @@ function CanCrossTransportArea8()
 	)
 end
 function CanCombatRidley()
-	return All(
-		SpaceJump,
-		SpazerBeam,
-		PlasmaBeam
-	)
+	return CanCombat(Has(SpaceJump), nil, All(SpazerBeam, PlasmaBeam) and CanTakeDamage(900))
 end
 
 function HasDNAforGoal()
@@ -741,6 +829,10 @@ function CanEscapeInnerTempleWestHall()
 end
 
 -- Area 2
+
+function CanCombatArachnus()
+	return CanCombatBoss(true, nil, 150)
+end
 function CanEscapeArachnusDrop()
 	return CanClimbWall()
 end
@@ -1093,19 +1185,13 @@ function CanNavigateHideoutSprawlTunnels()
 	)
 end
 function CanCombatDiggernaut()
-	return All(
-		Any(
-			PlasmaBeam,
-			MissileLauncher,
-			All(
-				SuperMissile,
-				Has(SuperMissileTank, 5)
-			)
+	return CanCombatBoss(
+		All(
+			Any(PlasmaBeam, CanAnyMissile),
+			All(MorphBall, Bomb, SpiderBall, SpaceJump)
 		),
-		MorphBall,
-		Bomb,
-		SpiderBall,
-		SpaceJump
+		Any(PlasmaBeam, CanDamageWithMissiles(3000, MissileDamageType["Diggernaut"])),
+		750
 	)
 end
 function CanCrossSwarmSquare()
@@ -1258,36 +1344,18 @@ end
 
 -- Area 8
 function CanCombatMetroidLarva()
-	return All(
-		IceBeam,
-		CanAnyMissile,
-		CanBombBlock
-	)
+	return CanCombatBoss(All(IceBeam, CanAnyMissile), CanBombBlock)
 end
 function CanCombatQueen()
-	return All(
-		CanSpider,
-		Any(
-			SpaceJump,
-			CanSpiderBoost
-		),
-		CanBeamBurstandIceBeam,
-		Any(
-			CanPowerBomb,
-			All(
-				MissileLauncher,
-				Has(MissileTank, 2)
-			),
-			All(
-				SuperMissile,
-				Has(SuperMissileTank, 4)
-			),
-			All(
-				MissileLauncher,
-				SuperMissile
-			) -- Any more combinations would require a major refactoring of the combat logic
-		)
+	return CanCombatBoss(
+		All(CanSpider, Any(SpaceJump, CanSpiderBoost)),
+		All(CanBeamBurstandIceBeam, Any(CanDamageWithMissiles(3500, MissileDamageType["Queen Metroid"]), CanPowerBomb)),
+		750
 	)
+end
+
+function CanReverseArea8()
+	return Has(ReverseArea8Enabled)
 end
 
 function CanClimbNestNetwork()

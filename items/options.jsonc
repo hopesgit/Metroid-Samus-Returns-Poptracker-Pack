@@ -209,5 +209,59 @@
         "codes": "reverse8, reverse8_enabled"
       }
     ]
+  },
+  {
+    "codes": "Combat Logic, combat_logic",
+    "type": "progressive",
+    "initial_stage_idx": 0,
+    "allow_disabled": false,
+    "loop": true,
+    "stages": [
+      {
+        "img": "images/settings/combat_logic_disabled.png",
+        "codes": "combat_logic_disabled"
+      },
+      {
+        "img": "images/settings/combat_logic_normal.png",
+        "codes": "combat_logic_normal"
+      },
+      {
+        "img": "images/settings/combat_logic_minimal.png",
+        "codes": "combat_logic_minimal"
+      },
+      {
+        "img": "images/settings/combat_logic_no_logic.png",
+        "codes": "combat_logic_no_logic"
+      }
+    ]
+  },
+  {
+    "codes": "Damage Runs, damage_runs",
+    "type": "progressive",
+    "initial_stage_idx": 0,
+    "allow_disabled": false,
+    "loop": true,
+    "stages": [
+      {
+        "img": "images/settings/damage_runs_disabled.png",
+        "codes": "damage_runs_disabled"
+      },
+      {
+        "img": "images/settings/damage_runs_generous.png",
+        "codes": "damage_runs_generous"
+      },
+      {
+        "img": "images/settings/damage_runs_normal.png",
+        "codes": "damage_runs_normal"
+      },
+      {
+        "img": "images/settings/damage_runs_strict.png",
+        "codes": "damage_runs_strict"
+      },
+      {
+        "img": "images/settings/damage_runs_no_logic.png",
+        "codes": "damage_runs_no_logic"
+      }
+    ]
   }
 ]

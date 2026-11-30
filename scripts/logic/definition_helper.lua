@@ -54,6 +54,15 @@ SuperJumpMedium = "super_jump_medium"
 MorphExtendsDisabled = "morph_extends_disabled"
 MorphExtendsEasy = "morph_extends_easy"
 MorphExtendsMedium = "morph_extends_medium"
+CombatLogicDisabled = "combat_logic_disabled"
+CombatLogicNormal = "combat_logic_normal"
+CombatLogicMinimal = "combat_logic_minimal"
+CombatLogicNoLogic = "combat_logic_no_logic"
+DamageRunsDisabled = "damage_runs_disabled"
+DamageRunsGenerous = "damage_runs_generous"
+DamageRunsNormal = "damage_runs_normal"
+DamageRunsStrict = "damage_runs_strict"
+DamageRunsNoLogic = "damage_runs_no_logic"
 
 -- General Settings
 DNARequired = "dnarequired"
@@ -86,7 +95,9 @@ SlotDataTable = {
 	{"dna_available", "consumable"},
 	{"super_jump", "progressive"},
 	{"morph_extends", "progressive"},
-	{"reverse_area_8", "progressive"}
+	{"reverse_area_8", "progressive"},
+	{"combat_logic", "progressive"},
+	{"damage_runs", "progressive"}
 }
 
 
