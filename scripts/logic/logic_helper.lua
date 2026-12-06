@@ -4,10 +4,6 @@ local DamageRunMultipliers = {2.0, 1.5, 1.0, 0.0}
 local MissileDamageType = {
 	["Normal"] = {100, 1000},
 	["Weak Metroid"] = {100, 300},
-	--- the following items are commented out in the apworld, so they will be here too. I wonder if it's a mistake?
-	--- # ["Zeta Metroid"] = {70, 300}
-    --- # ["Omega Metroid"] ={(30 + 60) / 2, (70 + 135) / 2}
-    --- # ["Omega Metroid Armor"] = {850, 2100}
 	["Diggernaut"] = {140, 300},
 	["Queen Metroid"] = {124, 420}
 }
