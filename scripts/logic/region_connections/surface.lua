@@ -219,3 +219,17 @@ SurfaceTransportArea8Exit:connect_one_way_entrance(LandingSiteWest, function()
 		CanEscapeTransportArea8
 	)
 end)
+
+SurfaceEast = SRRegion.New("Surface East", 0, {
+    LandingSiteEast, LandingSiteWest, TwistyTunnel, MorphBallUpper, MorphBallLower, ChozoSealUpper, ChozoSealLower, ChozoSealTunnel,
+    TransportArea1, ChozoCacheE, ChargeBeamChamber, SurfaceEastAlphaLobby, SurfaceEastAlphaArena, SurfaceEastAlphaPickup, ScanPulseRight,
+    ScanPulseLeft, ChozoCacheW, MoheekMarket, CavernCavity, ChargeBeamAccess,HornoadHallwayWest, HornoadHallwayEast, SurfaceStash,
+    SurfaceCrumbleChallenge, SurfaceTransportCache, CavernAlcove, EnergyRechargeShaftUpper, EnergyRechargeShaftLower, SurfaceAmmoRecharge,
+    TwistyTunnelPickup, TransportArea1Pickup, SurfaceEastAlphaArenaAlpha, ChargeBeamAccessPickup, SurfaceStashPickup,
+    SurfaceCrumbleChallenge, CavernAlcovePickup, EnergyRechargeShaftUpperPickup, ProteusRidley
+}, 0)
+
+SurfaceWest = SRRegion.New("Surface West", 0, {
+	SurfaceTransportArea8Elevator, SurfaceTransportArea8LeftShaft, SurfaceTransportArea8Hallway, SurfaceTransportArea8Exit,
+	SurfaceTransportArea8LeftShaftPickup, SurfaceTransportArea8HallwayPickup
+}, 5)

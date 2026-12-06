@@ -40,7 +40,8 @@ function SRRegion:CalculateCanCross()
     self.can_cross = CanTakeDamage(self.combat_etanks * 100) and self.accessibility_level > AccessibilityLevel.SequenceBreak
 end
 
----@return 
+--- Gets the exits of the region. Could be via elevators or doors. 
+--- May include warps to start or uses of the teleporters later.
 function SRRegion:GetExits()
     local exits = {}
     for k,v in pairs(self.locations) do
@@ -49,4 +50,10 @@ function SRRegion:GetExits()
         end
     end
     self.exits = exits
+end
+
+--- Runs functions to recalculate things that can change as the player acquires more items.
+function SRRegion:Update()
+    self:CalculateAccessibility()
+    self:CalculateCanCross()
 end
